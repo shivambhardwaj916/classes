@@ -28,6 +28,9 @@ public: // accessible everywhere, in main also!
         head=tail=NULL;
         length=0;
     }
+    ~DoublyLinkedList(){ // custom destructor(O(n))
+        while(head!=NULL) deleteAtHead(); // heap memory clean-up(manually)
+    }
     int size(){
         return length;
     }
