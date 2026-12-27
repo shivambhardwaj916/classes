@@ -28,6 +28,9 @@ public:
         head=NULL;
         length=0;
     }
+    ~Stack(){ // custom destructor(TC=O(n))
+        while(!empty()) pop(); // heap memory clean-up(manually)
+    }
     void push(int val){ // same as insertAtHead();
         Node* n= new Node(val);
         n->next=head;
@@ -56,7 +59,7 @@ public:
         return length;
     } // TC=O(1).
     bool empty(){
-        return length ? false : true; // length=0; condtion is false else true.
+        return length==0;
     } // TC=O(1).
     void display(){
         if(length==0){
