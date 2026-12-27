@@ -16,7 +16,7 @@ public:
         arr= new int[initial_capacity];
         for(int i=0; i<initial_capacity; i++) arr[i]=default_value;
     }
-    ~Vector(){ // custom destructor
+    ~Vector(){ // custom destructor(TC=O(n))
         delete[] arr; // memory release(manually)
         arr=NULL; // good practice!
     }
