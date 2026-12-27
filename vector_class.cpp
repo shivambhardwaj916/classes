@@ -16,6 +16,10 @@ public:
         arr= new int[initial_capacity];
         for(int i=0; i<initial_capacity; i++) arr[i]=default_value;
     }
+    ~Vector(){ // custom destructor
+        delete[] arr; // memory release(manually)
+        arr=NULL; // good practice!
+    }
     void display(){ // print complete Vector
         cout<<"elems: ";
         for(int i=0; i<Size; i++) cout<<arr[i]<<" ";
