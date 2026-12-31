@@ -28,12 +28,15 @@ public: // accessible everywhere, in main also!
         head=tail=NULL;
         length=0;
     }
-    ~DoublyLinkedList(){ // custom destructor(TC=O(n))
+
+    ~DoublyLinkedList(){ // custom destructor(O(n))
         while(head!=NULL) deleteAtHead(); // heap memory clean-up(manually)
     }
+
     int size(){
         return length;
     }
+
     void display(){ // TC=O(n) and AS=O(1); 
         if(length==0){
             cout<<"List is Empty!"<<endl;
@@ -46,6 +49,7 @@ public: // accessible everywhere, in main also!
         }
         cout<<endl;
     } // NOTE: displayReverse(); id also done easily in DLL!
+
     void displayReverse(){ // TC=O(n) and AS=O(1); 
         if(length==0){
             cout<<"List is Empty!"<<endl;
@@ -58,6 +62,7 @@ public: // accessible everywhere, in main also!
         }
         cout<<endl;
     }
+
     void insertAtHead(int val){ // TC=AS=O(1); 
         Node* n= new Node(val);
         if(length==0) head=tail=n;
@@ -68,6 +73,7 @@ public: // accessible everywhere, in main also!
         }
         length++;
     }
+
     void insertAtTail(int val){ // TC=AS=O(1);
         Node* n= new Node(val);
         if(length==0) head=tail=n;
@@ -78,6 +84,7 @@ public: // accessible everywhere, in main also!
         }
         length++;
     }
+
     void deleteAtHead(){ // TC=AS=O(1);
         if(length==0){
             cout<<"List is Already Empty!"<<endl;
@@ -96,6 +103,7 @@ public: // accessible everywhere, in main also!
         }
         length--;
     } // NOTE: deleteAtTail(); is also done easily in DLL!
+
     void deleteAtTail(){ // TC=AS=O(1);
         if(length==0){
             cout<<"List is Already Empty!"<<endl;
@@ -114,25 +122,42 @@ public: // accessible everywhere, in main also!
         }
         length--;
     }
-    int get(int idx){ // TC=O(n);
+
+    int get(int idx){ // TC=O(n/2)=O(n);
         if(idx<0 || idx>=length){ // invalid index
             cout<<"Index Out of Bound!"<<endl;
             return -1;
         }
-        Node* target= head; // traverse via head
-        for(int i=1; i<=idx; i++) target=target->next;
+        Node* target=NULL;
+        if(idx<length/2){
+            target= head; // traverse via head
+            for(int i=1; i<=idx; i++) target=target->next;
+        }
+        else{ // for efficient traversal in DLL!...
+            target= tail; // traverse via tail!
+            for(int i=length-2; i>=idx; i--) target=target->prev;
+        }
         return target->val;
-    } // NOTE: we can also traverse via tail in DLL!
-    void set(int idx, int val){ // TC=O(n);
+    }
+
+    void set(int idx, int val){ // TC=O(n/2)=O(n);
         if(idx<0 || idx>=length){ // invalid index
             cout<<"Index Out of Bound!"<<endl;
             return;
         }
-        Node* target= tail; // traverse via tail
-        for(int i=length-1; i>idx; i--) target=target->prev;
+        Node* target=NULL;
+        if(idx<length/2){
+            target= head; // traverse via head
+            for(int i=1; i<=idx; i++) target=target->next;
+        }
+        else{ // for efficient traversal in DLL!...
+            target= tail; // traverse via tail!
+            for(int i=length-2; i>=idx; i--) target=target->prev;
+        }
         target->val=val;
     }
-    void insert(int idx,int val){ // TC=O(n) for middle cases;
+
+    void insert(int idx,int val){ // TC=O(n);
         if(idx<0 || idx>length){ // invalid index
             cout<<"Index Out of Bound!"<<endl;
             return;
@@ -145,16 +170,28 @@ public: // accessible everywhere, in main also!
             insertAtTail(val);
             return;
         }
-        // for middle cases
+        // for middle cases, TC=O(n/2)=O(n).
         Node* n= new Node(val);
-        Node* target= head; // traverse via head
-        for(int i=1; i<=idx-1; i++) target=target->next;
-        n->next=target->next;
-        n->prev=target; // extra line for doubly!
-        target->next->prev=n; // extra line for doubly!
-        target->next=n;
+        Node* target= NULL;
+        if(idx<length/2){ 
+            target= head; // traverse via head
+            for(int i=1; i<=idx-1; i++) target=target->next;
+            n->prev=target; // extra line for doubly!
+            n->next=target->next;
+            target->next->prev=n; // extra line for doubly!
+            target->next=n;
+        }
+        else{ // for efficient traversal in DLL!...
+            target=tail; // traverse via tail!
+            for(int i=length-2; i>=idx+1; i--) target=target->prev;
+            n->prev=target->prev;
+            n->next=target;
+            target->prev->next=n;
+            target->prev=n;
+        }
         length++;
     }
+
     void deleteNode(int idx){ // TC=O(n);
         if(idx<0 || idx>=length){ // invalid index
             cout<<"Index Out of Bound!"<<endl;
@@ -168,17 +205,26 @@ public: // accessible everywhere, in main also!
             deleteAtTail();
             return;
         }
-        // for middle cases
-        Node* target= head; // traverse via head
-        for(int i=1; i<=idx; i++) target=target->next; 
+        // for middle cases, TC=O(n/2)=O(n).
+        Node* toBeDeleted= NULL;
+        // move toBeDeleted to the node to be deleted
+        if(idx<length/2){
+            toBeDeleted= head; // traverse via head
+            for(int i=1; i<=idx; i++) toBeDeleted=toBeDeleted->next;
+        }
+        else{ // for efficient traversal in DLL!...
+            toBeDeleted=tail; // traverse via tail!
+            for(int i=length-2; i>=idx; i--) toBeDeleted=toBeDeleted->prev;
+        }
         // stitch neighbors together
-        target->prev->next=target->next;
-        target->next->prev=target->prev;
+        toBeDeleted->prev->next=toBeDeleted->next;
+        toBeDeleted->next->prev=toBeDeleted->prev;
         // free the memory
-        delete target;
-        target=NULL; // good practice!
+        delete toBeDeleted;
+        toBeDeleted=NULL; // good practice!
         length--;
     }
+
 };
 
 int main(){
@@ -187,55 +233,54 @@ int main(){
     list.insertAtTail(10);
     list.insertAtTail(20);
     list.insertAtTail(30);
-    list.display();
+    list.display(); // 10 20 30
 
     list.insertAtHead(40);
     list.insertAtHead(50);
-    list.display();
+    list.display(); // 50 40 10 20 30
 
     list.deleteAtHead();
-    list.display();
+    list.display(); // 40 10 20 30 
 
-    list.displayReverse();
-    list.deleteAtTail();
-    list.displayReverse();
+    list.displayReverse(); // 30 20 10 40
+    list.deleteAtTail(); 
+    list.displayReverse(); // 20 10 40
 
-    cout<<"size: "<<list.size()<<endl;
+    cout<<"size: "<<list.size()<<endl; // 3
 
-    cout<<"at 2nd index: "<<list.get(2)<<endl;
+    cout<<"at 2nd index: "<<list.get(2)<<endl; // 20
 
     list.set(2,999);
-    list.display();
+    list.display(); // 40 10 999
 
-    list.insert(list.size(),100);
-    list.display();
+    list.insert(list.size(),100); 
+    list.display(); // 40 10 999 100
     
-    list.deleteNode(3);
-    list.display();
+    list.deleteNode(3); 
+    list.display(); // 40 10 999
 
-    list.deleteNode(3);
+    list.deleteNode(3); // deleting with index out of range
     list.display();
 
     list.deleteNode(2);
-    list.display();
+    list.display(); // 40 10
 
     list.deleteNode(1);
+    list.display(); // 40
+
+    list.deleteNode(1); // deleting with index out of range
     list.display();
 
-    list.deleteNode(1);
-    list.display();
-
-    list.insertAtTail(70);
-    list.display();
+    list.insertAtTail(70); 
+    list.display(); // 40 70
 
     list.deleteNode(list.size()-1);
-    list.display();
-    list.displayReverse();
+    list.display(); // 40
+    list.displayReverse(); // 40
 
-    list.deleteNode(0);
-    list.display();
+    list.deleteNode(0); 
+    list.display(); // displaying empty list
 
-    list.deleteNode(0);
-
+    list.deleteNode(0); // deleting node from empty list
 
 }
