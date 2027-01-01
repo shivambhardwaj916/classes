@@ -183,7 +183,7 @@ public: // accessible everywhere, in main also!
         }
         else{ // for efficient traversal in DLL!...
             target=tail; // traverse via tail!
-            for(int i=length-2; i>=idx+1; i--) target=target->prev;
+            for(int i=length-2; i>=idx; i--) target=target->prev;
             n->prev=target->prev;
             n->next=target;
             target->prev->next=n;
@@ -282,5 +282,34 @@ int main(){
     list.display(); // displaying empty list
 
     list.deleteNode(0); // deleting node from empty list
+    cout<<endl;
+
+    list.insertAtTail(2);
+    list.insertAtTail(3);
+    list.insertAtTail(5);
+    list.insertAtTail(7);
+    list.insertAtTail(11);
+    list.insertAtTail(13);
+    list.display(); // 2 3 5 7 11 13
+
+    list.insert(2,99); // insert at any idx(left)
+    list.display(); // 2 3 99 5 7 11 13
+    list.insert(5,-99); // insert at any idx(right)
+    list.display(); // 2 3 99 5 7 -99 11 13
+    cout<<endl;
+
+    cout<<"at index 2:"<<list.get(2)<<endl; // 99
+    cout<<"at index 5:"<<list.get(5)<<endl; // -99
+    cout<<endl;
+
+    list.set(2,100);
+    list.set(5,-100);
+    list.display(); // 2 3 100 5 7 -100 11 13
+    
+    list.deleteNode(2); // delete at any idx(left)
+    list.display(); // 2 3 5 7 -100 11 13
+    list.deleteNode(4); // delete at any idx(right)
+    list.display(); // 2 3 5 7 11 13
+    cout<<endl;
 
 }
